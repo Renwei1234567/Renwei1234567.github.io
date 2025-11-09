@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>寄往未来的信</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        heart: {
+                            lightpink: '#FFB6C1',
+                            mistyrose: '#FFE4E1',
+                            lavenderblush: '#FFF0F5',
+                            pink: '#FFC0CB',
+                            hotpink: '#FF69B4',
+                            salmon: '#FA8072',
+                            plum: '#DDA0DD',
+                            violet: '#EE82EE',
+                            orchid: '#DA70D6',
+                            thistle: '#D8BFD8'
+                        }
+                    },
+                    fontFamily: {
+                        yahei: ['"Microsoft YaHei"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .tip-window {
+                @apply fixed rounded-md shadow-lg transition-all duration-500 opacity-0 transform scale-90 font-yahei flex items-center justify-center px-4 py-2;
+                width: 180px;
+                height: 45px;
+                z-index: 1000;
+            }
+            .tip-window.show {
+                @apply opacity-100 transform scale-100;
+            }
+            .heart-bg {
+                @apply absolute inset-0 bg-gradient-to-br from-pink-50 to-purple-50 -z-10;
+            }
+        }
+    </style>
+</head>
+<body class="overflow-hidden">
+    <div class="heart-bg"></div>
+    <div id="tips-container"></div>
+
+    <script>
+        // 生成心形曲线上的点
+        function generateHeartPoints(numPoints = 200) {
+            const points = [];
+            for (let i = 0; i < numPoints; i++) {
+                const t = (i / numPoints) * 2 * Math.PI;
+                // 心形曲线参数方程
+                const x = 16 * Math.pow(Math.sin(t), 3);
+                const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+                points.push({ x, y });
+            }
+            return points;
+        }
+
+        // 提示语列表
+        const tips = [
+            "要开开心心", "每天都要幸运", "要好好休息",
+            "要保持好的心态", "全部烦恼通通消失", "猪琪，你是最棒的",
+            "微笑面对每一天", "今天也是美好的一天", "加油，你可以的",
+            "记得多喝水", "保持积极向上"
+        ];
+
+        // 背景颜色类名列表
+        const bgColors = [
+            'bg-heart-lightpink', 'bg-heart-mistyrose', 'bg-heart-lavenderblush',
+            'bg-heart-pink', 'bg-heart-hotpink', 'bg-heart-salmon',
+            'bg-heart-plum', 'bg-heart-violet', 'bg-heart-orchid', 'bg-heart-thistle'
+        ];
+
+        // 主函数
+        function main() {
+            // 获取屏幕尺寸
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            
+            // 生成心形点
+            const heartPoints = generateHeartPoints(200);
+            
+            // 计算缩放比例，适配不同屏幕
+            const scale = Math.min(screenWidth, screenHeight) / 40;
+            
+            // 获取容器
+            const container = document.getElementById('tips-container');
+            
+            // 创建并显示所有提示窗口
+            heartPoints.forEach((point, index) => {
+                // 创建窗口元素
+                const tipWindow = document.createElement('div');
+                tipWindow.className = `tip-window ${bgColors[Math.floor(Math.random() * bgColors.length)]}`;
+                
+                // 设置文本
+                tipWindow.textContent = tips[Math.floor(Math.random() * tips.length)];
+                
+                // 计算位置（屏幕中心为原点）
+                const posX = (screenWidth / 2) + (point.x * scale) - 90; // 90是窗口宽度的一半
+                const posY = (screenHeight / 2) + (point.y * scale) - 22; // 22是窗口高度的一半
+                
+                // 确保窗口在屏幕范围内
+                const safeX = Math.max(0, Math.min(posX, screenWidth - 180));
+                const safeY = Math.max(0, Math.min(posY, screenHeight - 45));
+                
+                // 设置位置
+                tipWindow.style.left = `${safeX}px`;
+                tipWindow.style.top = `${safeY}px`;
+                
+                // 添加到容器
+                container.appendChild(tipWindow);
+                
+                // 延迟显示，形成动画效果
+                setTimeout(() => {
+                    tipWindow.classList.add('show');
+                    
+                    // 每个窗口显示一段时间后淡出
+                    setTimeout(() => {
+                        tipWindow.classList.remove('show');
+                        setTimeout(() => {
+                            tipWindow.remove();
+                        }, 500);
+                    }, 5000 + Math.random() * 3000);
+                }, index * 100);
+            });
+            
+            // 循环效果 - 所有窗口消失后重新显示
+            setTimeout(main, 20000);
+        }
+
+        // 页面加载完成后执行
+        window.addEventListener('load', main);
+    </script>
+</body>
+</html>
